@@ -1,0 +1,32 @@
+# expected page-access sequence for idx_tiny_hash.ops (page_id R|W), one per line
+# global_depth=3 buckets=4 splits=2 doublings=2 gets_found=1 accesses=30
+0 R
+1 W
+0 R
+1 W
+0 R
+1 W
+0 R
+1 W
+0 R
+1 W
+3 W
+0 W
+0 R
+1 W
+4 W
+0 W
+0 R
+4 W
+0 R
+2 W
+0 R
+2 W
+0 R
+4 R
+0 R
+2 R
+0 R
+1 W
+0 R
+1 R

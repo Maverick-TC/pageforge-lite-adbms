@@ -1,0 +1,24 @@
+# Build trees
+/build*/
+/out/
+/cmake-build-*/
+CMakeUserPresets.json
+*.exe
+*.o
+*.obj
+*.a
+*.lib
+*.pdb
+# Editors / OS
+.vs/
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store
+# Python
+__pycache__/
+*.pyc
+# Scratch
+/tmp/

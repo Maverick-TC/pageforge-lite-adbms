@@ -1,0 +1,14 @@
+# idx_tiny_hash.ops: 11 ops for the extendible hash index (bucket size 4, hash(k)=k).
+# keys 4,8,12,16,20 all share low bits, so the 5th insert splits several times.
+# format: I <key> | G <key> | D <key>
+I 4
+I 8
+I 12
+I 16
+I 20
+I 1
+I 3
+G 12
+G 5
+D 8
+G 8
