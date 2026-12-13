@@ -59,6 +59,7 @@ add_library(pageforge_core STATIC
   src/lru_policy.cpp
   src/clock_policy.cpp
   src/lru2_policy.cpp
+  src/arc_policy.cpp
 )
 target_include_directories(pageforge_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(pageforge_core PUBLIC pageforge_options)
