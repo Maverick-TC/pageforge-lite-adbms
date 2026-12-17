@@ -62,6 +62,7 @@ add_library(pageforge_core STATIC
   src/arc_policy.cpp
   src/ops_reader.cpp
   src/extendible_hash.cpp
+  src/bplus_tree.cpp
 )
 target_include_directories(pageforge_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(pageforge_core PUBLIC pageforge_options)
@@ -71,3 +72,10 @@ target_link_libraries(pageforge_core PUBLIC pageforge_options)
 # ---------------------------------------------------------------------------
 add_executable(sim apps/sim_main.cpp)
 target_link_libraries(sim PRIVATE pageforge_core)
+
+add_executable(index_sim apps/index_sim_main.cpp)
+target_link_libraries(index_sim PRIVATE pageforge_core)
+
+# ---------------------------------------------------------------------------
+# Tests
+# ---------------------------------------------------------------------------
