@@ -79,3 +79,9 @@ target_link_libraries(index_sim PRIVATE pageforge_core)
 # ---------------------------------------------------------------------------
 # Tests
 # ---------------------------------------------------------------------------
+enable_testing()
+include(${CMAKE_CURRENT_SOURCE_DIR}/tests/cli/cli_tests.cmake)
+
+if(PAGEFORGE_BUILD_TESTS AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/tests/CMakeLists.txt)
+  add_subdirectory(tests)
+endif()

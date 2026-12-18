@@ -1,0 +1,100 @@
+# Runs one CLI invocation and checks its stdout exactly.
+#
+# Variables (pass with -D):
+#   EXE            executable to run
+#   ARGS           arguments separated by '|'
+#   EXPECT_LINES   expected stdout lines separated by '|'   (optional)
+#   EXPECT_DUMP    file with the expected page-access lines ('#' lines ignored);
+#                  stdout must be those lines followed by EXPECT_LINES (optional)
+#   EXTRA_REGEX    if set: after the exact prefix, exactly EXTRA_COUNT more lines
+#                  must follow, each matching this regex (e.g. the buffer line,
+#                  whose numbers depend on frames/policy)
+#   EXTRA_COUNT    number of trailing lines matched by EXTRA_REGEX (default 1)
+#   EXPECT_FAIL    if TRUE: exit code must be non-zero and stdout must be empty
+cmake_minimum_required(VERSION 3.16)
+
+string(REPLACE "|" ";" _args "${ARGS}")
+execute_process(COMMAND "${EXE}" ${_args}
+                RESULT_VARIABLE _rc
+                OUTPUT_VARIABLE _out
+                ERROR_VARIABLE _err)
+
+if(EXPECT_FAIL)
+  if(_rc EQUAL 0)
+    message(FATAL_ERROR "expected a non-zero exit code, got 0. stdout:\n${_out}")
+  endif()
+  if(NOT _out STREQUAL "")
+    message(FATAL_ERROR "expected empty stdout on error, got:\n${_out}")
+  endif()
+  if(_err STREQUAL "")
+    message(FATAL_ERROR "expected a diagnostic on stderr")
+  endif()
+  message(STATUS "failed as expected (exit ${_rc}): ${_err}")
+  return()
+endif()
+
+if(NOT _rc EQUAL 0)
+  message(FATAL_ERROR "exit code ${_rc}\nstderr:\n${_err}")
+endif()
+
+set(_expected "")
+if(DEFINED EXPECT_DUMP)
+  file(STRINGS "${EXPECT_DUMP}" _dump_lines)
+  foreach(_l IN LISTS _dump_lines)
+    string(STRIP "${_l}" _l)
+    if(_l STREQUAL "" OR _l MATCHES "^#")
+      continue()
+    endif()
+    string(APPEND _expected "${_l}\n")
+  endforeach()
+endif()
+if(DEFINED EXPECT_LINES)
+  string(REPLACE "|" ";" _lines "${EXPECT_LINES}")
+  foreach(_l IN LISTS _lines)
+    string(APPEND _expected "${_l}\n")
+  endforeach()
+endif()
+
+if(DEFINED EXTRA_REGEX)
+  if(NOT DEFINED EXTRA_COUNT)
+    set(EXTRA_COUNT 1)
+  endif()
+  string(LENGTH "${_expected}" _plen)
+  string(LENGTH "${_out}" _olen)
+  if(_olen LESS _plen)
+    message(FATAL_ERROR "stdout shorter than expected prefix\n--- got ---\n${_out}")
+  endif()
+  string(SUBSTRING "${_out}" ${_plen} -1 _tail)
+  string(SUBSTRING "${_out}" 0 ${_plen} _out)
+  string(REGEX REPLACE "\n$" "" _tail_trim "${_tail}")
+  string(REPLACE "\n" ";" _tail_lines "${_tail_trim}")
+  list(LENGTH _tail_lines _nt)
+  if(NOT _tail MATCHES "\n$" OR NOT _nt EQUAL EXTRA_COUNT)
+    message(FATAL_ERROR "expected ${EXTRA_COUNT} trailing line(s), got:\n${_tail}")
+  endif()
+  foreach(_l IN LISTS _tail_lines)
+    if(NOT _l MATCHES "${EXTRA_REGEX}")
+      message(FATAL_ERROR "trailing line '${_l}' does not match ${EXTRA_REGEX}")
+    endif()
+  endforeach()
+endif()
+
+if(NOT _out STREQUAL _expected)
+  # Report the first differing line to make debugging easy.
+  string(REPLACE "\n" ";" _got_list "${_out}")
+  string(REPLACE "\n" ";" _exp_list "${_expected}")
+  list(LENGTH _got_list _ng)
+  list(LENGTH _exp_list _ne)
+  set(_i 0)
+  while(_i LESS _ng AND _i LESS _ne)
+    list(GET _got_list ${_i} _g)
+    list(GET _exp_list ${_i} _e)
+    if(NOT _g STREQUAL _e)
+      math(EXPR _ln "${_i} + 1")
+      message(FATAL_ERROR "first mismatch at stdout line ${_ln}: got '${_g}', expected '${_e}'")
+    endif()
+    math(EXPR _i "${_i} + 1")
+  endwhile()
+  message(FATAL_ERROR "stdout differs in length (got ${_ng} lines, expected ${_ne})\n--- got ---\n${_out}")
+endif()
+message(STATUS "stdout matches exactly")
