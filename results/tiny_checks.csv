@@ -1,0 +1,13 @@
+input,program,frames,policy,output
+tiny.trace,sim,3,lru,"lru,3,4,20,17,4,0.1667"
+tiny.trace,sim,3,clock,"clock,3,3,21,18,4,0.1250"
+tiny.trace,sim,3,lru2,"lru2,3,9,15,12,3,0.3750"
+tiny.trace,sim,3,arc,"arc,3,6,18,15,4,0.2500"
+idx_tiny_hash.ops,hash,3,lru,"hash,3,4,2,2,1,30 | lru,3,24,6,3,3,0.8000"
+idx_tiny_hash.ops,hash,3,clock,"hash,3,4,2,2,1,30 | clock,3,23,7,4,4,0.7667"
+idx_tiny_hash.ops,hash,3,lru2,"hash,3,4,2,2,1,30 | lru2,3,24,6,3,3,0.8000"
+idx_tiny_hash.ops,hash,3,arc,"hash,3,4,2,2,1,30 | arc,3,24,6,3,3,0.8000"
+idx_tiny_btree.ops,btree,3,lru,"btree,3,9,5,1,1,8,56 | lru,3,39,17,14,9,0.6964"
+idx_tiny_btree.ops,btree,3,clock,"btree,3,9,5,1,1,8,56 | clock,3,38,18,15,10,0.6786"
+idx_tiny_btree.ops,btree,3,lru2,"btree,3,9,5,1,1,8,56 | lru2,3,41,15,12,7,0.7321"
+idx_tiny_btree.ops,btree,3,arc,"btree,3,9,5,1,1,8,56 | arc,3,39,17,14,9,0.6964"
