@@ -1,0 +1,12 @@
+zipf_reads frames=32 accesses=5000 b1_ghost_hits=245 b2_ghost_hits=88 mean_p=3.0 final_p=3.0 final_T1=4 final_T2=28 total=arc,32,2771,2229,2197,0,0.5542
+zipf_reads frames=128 accesses=5000 b1_ghost_hits=396 b2_ghost_hits=63 mean_p=8.3 final_p=10.3 final_T1=16 final_T2=112 total=arc,128,3705,1295,1167,0,0.7410
+mixed frames=32 accesses=5500 b1_ghost_hits=152 b2_ghost_hits=73 mean_p=2.0 final_p=0.0 final_T1=1 final_T2=31 total=arc,32,2175,3325,3293,208,0.3955
+mixed frames=128 accesses=5500 b1_ghost_hits=328 b2_ghost_hits=150 mean_p=28.0 final_p=76.3 final_T1=77 final_T2=51 total=arc,128,2772,2728,2600,173,0.5040
+scan_pollution frames=32 accesses=2500 b1_ghost_hits=0 b2_ghost_hits=0 mean_p=0.0 final_p=0.0 final_T1=2 final_T2=30 total=arc,32,970,1530,1498,0,0.3880
+scan_pollution frames=128 accesses=2500 b1_ghost_hits=0 b2_ghost_hits=0 mean_p=0.0 final_p=0.0 final_T1=98 final_T2=30 total=arc,128,970,1530,1402,0,0.3880
+idx_point/hash frames=32 accesses=14832 b1_ghost_hits=290 b2_ghost_hits=199 mean_p=9.2 final_p=1.0 final_T1=2 final_T2=30 total=arc,32,10082,4750,4718,2342,0.6797
+idx_point/hash frames=128 accesses=14832 b1_ghost_hits=669 b2_ghost_hits=301 mean_p=17.3 final_p=4.0 final_T1=4 final_T2=124 total=arc,128,11452,3380,3252,1734,0.7721
+idx_point/btree frames=32 accesses=36659 b1_ghost_hits=1822 b2_ghost_hits=865 mean_p=2.5 final_p=1.0 final_T1=2 final_T2=30 total=arc,32,21002,15657,15625,3487,0.5729
+idx_point/btree frames=128 accesses=36659 b1_ghost_hits=1866 b2_ghost_hits=489 mean_p=6.3 final_p=11.0 final_T1=12 final_T2=116 total=arc,128,28441,8218,8090,2700,0.7758
+idx_range/btree frames=32 accesses=26205 b1_ghost_hits=1273 b2_ghost_hits=593 mean_p=2.8 final_p=0.0 final_T1=2 final_T2=30 total=arc,32,14109,12096,12064,3487,0.5384
+idx_range/btree frames=128 accesses=26205 b1_ghost_hits=1360 b2_ghost_hits=372 mean_p=7.2 final_p=13.0 final_T1=14 final_T2=114 total=arc,128,19106,7099,6971,2702,0.7291

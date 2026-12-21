@@ -1,0 +1,4 @@
+g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+cmake version 3.31.6
+Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+CPU: AMD Ryzen 7 7435HS (as reported by /proc/cpuinfo in WSL2)

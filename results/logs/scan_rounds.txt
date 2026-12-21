@@ -1,0 +1,12 @@
+# scan_pollution per round (reference model). hot_miss = misses among the hot reads of the round;
+# hot_resident_after_scan = hot pages (0-29) still resident after that round's scan.
+frames=32 policy=lru total=lru,32,850,1650,1618,0,0.3400 hot_miss=30,30,30,30,30 hot_resident_after_scan=0,0,0,0,0
+frames=32 policy=clock total=clock,32,850,1650,1618,0,0.3400 hot_miss=30,30,30,30,30 hot_resident_after_scan=0,0,0,0,0
+frames=32 policy=lru2 total=lru2,32,970,1530,1498,0,0.3880 hot_miss=30,0,0,0,0 hot_resident_after_scan=30,30,30,30,30
+frames=32 policy=arc total=arc,32,970,1530,1498,0,0.3880 hot_miss=30,0,0,0,0 hot_resident_after_scan=30,30,30,30,30
+frames=32 policy=arc state hot1:p=0.0,T1=0,T2=30 scan1:p=0.0,T1=2,T2=30 hot2:p=0.0,T1=2,T2=30 scan2:p=0.0,T1=2,T2=30 hot3:p=0.0,T1=2,T2=30 scan3:p=0.0,T1=2,T2=30 hot4:p=0.0,T1=2,T2=30 scan4:p=0.0,T1=2,T2=30 hot5:p=0.0,T1=2,T2=30 scan5:p=0.0,T1=2,T2=30
+frames=128 policy=lru total=lru,128,850,1650,1522,0,0.3400 hot_miss=30,30,30,30,30 hot_resident_after_scan=0,0,0,0,0
+frames=128 policy=clock total=clock,128,850,1650,1522,0,0.3400 hot_miss=30,30,30,30,30 hot_resident_after_scan=0,0,0,0,0
+frames=128 policy=lru2 total=lru2,128,970,1530,1402,0,0.3880 hot_miss=30,0,0,0,0 hot_resident_after_scan=30,30,30,30,30
+frames=128 policy=arc total=arc,128,970,1530,1402,0,0.3880 hot_miss=30,0,0,0,0 hot_resident_after_scan=30,30,30,30,30
+frames=128 policy=arc state hot1:p=0.0,T1=0,T2=30 scan1:p=0.0,T1=98,T2=30 hot2:p=0.0,T1=98,T2=30 scan2:p=0.0,T1=98,T2=30 hot3:p=0.0,T1=98,T2=30 scan3:p=0.0,T1=98,T2=30 hot4:p=0.0,T1=98,T2=30 scan4:p=0.0,T1=98,T2=30 hot5:p=0.0,T1=98,T2=30 scan5:p=0.0,T1=98,T2=30

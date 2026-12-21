@@ -22,3 +22,7 @@ __pycache__/
 *.pyc
 # Scratch
 /tmp/
+
+# Regenerated report intermediates
+/report/report.html
+/report/figures/

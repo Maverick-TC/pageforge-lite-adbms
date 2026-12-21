@@ -1,0 +1,37 @@
+# 1. index_sim buffer line vs sim on the same page-access stream
+MATCH idx_point.ops hash lru,32,9780,5052,5020,2347,0.6594
+MATCH idx_point.ops hash clock,32,9717,5115,5083,2347,0.6551
+MATCH idx_point.ops hash lru2,32,9398,5434,5402,2653,0.6336
+MATCH idx_point.ops hash arc,32,10082,4750,4718,2342,0.6797
+MATCH idx_point.ops hash lru,128,11299,3533,3405,1753,0.7618
+MATCH idx_point.ops hash clock,128,11265,3567,3439,1753,0.7595
+MATCH idx_point.ops hash lru2,128,10445,4387,4259,1883,0.7042
+MATCH idx_point.ops hash arc,128,11452,3380,3252,1734,0.7721
+MATCH idx_point.ops btree lru,32,18057,18602,18570,3541,0.4926
+MATCH idx_point.ops btree clock,32,17351,19308,19276,3550,0.4733
+MATCH idx_point.ops btree lru2,32,15240,21419,21387,3316,0.4157
+MATCH idx_point.ops btree arc,32,21002,15657,15625,3487,0.5729
+MATCH idx_point.ops btree lru,128,27202,9457,9329,2769,0.7420
+MATCH idx_point.ops btree clock,128,26831,9828,9700,2797,0.7319
+MATCH idx_point.ops btree lru2,128,19650,17009,16881,2437,0.5360
+MATCH idx_point.ops btree arc,128,28441,8218,8090,2700,0.7758
+MATCH idx_range.ops btree lru,32,12196,14009,13977,3542,0.4654
+MATCH idx_range.ops btree clock,32,11766,14439,14407,3551,0.4490
+MATCH idx_range.ops btree lru2,32,10503,15702,15670,3316,0.4008
+MATCH idx_range.ops btree arc,32,14109,12096,12064,3487,0.5384
+MATCH idx_range.ops btree lru,128,17933,8272,8144,2771,0.6843
+MATCH idx_range.ops btree clock,128,17626,8579,8451,2801,0.6726
+MATCH idx_range.ops btree lru2,128,13819,12386,12258,2435,0.5273
+MATCH idx_range.ops btree arc,128,19106,7099,6971,2702,0.7291
+
+# 2. LRU-2: once-referenced resident pages at each full-pool miss
+btree_idx_point.ops.trace  frames=32  full-pool misses=21387  median once-referenced residents=1  share of misses with <=1: 0.999
+btree_idx_point.ops.trace  frames=128 full-pool misses=16881  median once-referenced residents=1  share of misses with <=1: 0.991
+hash_idx_point.ops.trace   frames=32  full-pool misses=5402   median once-referenced residents=1  share of misses with <=1: 1.000
+hash_idx_point.ops.trace   frames=128 full-pool misses=4259   median once-referenced residents=1  share of misses with <=1: 0.993
+btree_idx_range.ops.trace  frames=32  full-pool misses=15670  median once-referenced residents=1  share of misses with <=1: 0.998
+btree_idx_range.ops.trace  frames=128 full-pool misses=12258  median once-referenced residents=1  share of misses with <=1: 0.988
+zipf_reads.trace           frames=32  full-pool misses=2109   median once-referenced residents=1  share of misses with <=1: 0.793
+zipf_reads.trace           frames=128 full-pool misses=1069   median once-referenced residents=12  share of misses with <=1: 0.219
+mixed.trace                frames=32  full-pool misses=3191   median once-referenced residents=1  share of misses with <=1: 0.774
+mixed.trace                frames=128 full-pool misses=2500   median once-referenced residents=39  share of misses with <=1: 0.000
