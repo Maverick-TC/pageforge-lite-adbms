@@ -30,7 +30,7 @@ AUTHORS = [  # name, registration number (order as given by the team)
     ("Abdul Rehman", "2024025"),
     ("Huzaifa Khan", "2024234"),
 ]
-REPORT_DATE = datetime.date(2026, 12, 18)
+REPORT_DATE = datetime.date(2026, 12, 21)
 
 POLICIES = ["lru", "clock", "lru2", "arc"]
 PNAME = {"lru": "LRU", "clock": "Clock", "lru2": "LRU-2", "arc": "ARC"}
@@ -453,11 +453,11 @@ doc = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>PageForge Lite: A Trace-Driven Study of Buffer Replacement Policies and Index Structures</title>
 <style>
-@page {{ size: A4; margin: 0.52in 0.45in 0.57in 0.45in;
+@page {{ size: letter; margin: 0.7in 0.625in 0.8in 0.625in;
   @bottom-center {{ content: counter(page); font-family: "Times New Roman", Times, serif; font-size: 9pt; }} }}
 * {{ box-sizing: border-box; }}
 html {{ -webkit-print-color-adjust: exact; print-color-adjust: exact; }}
-body {{ font-family: "Times New Roman", Times, serif; font-size: 10pt; line-height: 1.05; color: #000; margin: 0; }}
+body {{ font-family: "Times New Roman", Times, serif; font-size: 10pt; line-height: 1.15; color: #000; margin: 0; }}
 .title {{ font-size: 17.3pt; text-align: center; line-height: 1.15; margin: 0 0 10pt 0; font-weight: normal; }}
 .authors {{ display: flex; justify-content: space-around; text-align: center; margin-bottom: 7pt; }}
 .au {{ width: 24%; }}
@@ -471,7 +471,7 @@ body {{ font-family: "Times New Roman", Times, serif; font-size: 10pt; line-heig
 p {{ margin: 0; text-indent: 1em; text-align: justify; hyphens: auto; }}
 p.ni {{ text-indent: 0; }}
 .abs {{ font-weight: bold; font-size: 9pt; text-align: justify; text-indent: 1em; margin-bottom: 5pt; hyphens: auto; }}
-h2 {{ font-size: 10pt; font-weight: normal; font-variant: small-caps; text-align: center; margin: 6pt 0 3pt 0;
+h2 {{ font-size: 10pt; font-weight: normal; font-variant: small-caps; text-align: center; margin: 9pt 0 4pt 0;
      letter-spacing: 0.02em; break-after: avoid; }}
 h3 {{ font-size: 10pt; font-weight: normal; font-style: italic; margin: 6pt 0 2pt 0; break-after: avoid; }}
 .drop::first-letter {{ float: left; font-size: 25pt; line-height: 0.9; padding: 1pt 2pt 0 0; }}
@@ -480,7 +480,7 @@ code {{ font-family: "Courier New", monospace; font-size: 0.92em; }}
 code.nw {{ white-space: nowrap; }}
 ul {{ margin: 2pt 0 3pt 0; padding-left: 14pt; }}
 li {{ text-align: justify; margin-bottom: 1.5pt; hyphens: auto; }}
-.tbl {{ break-inside: avoid; margin: 4pt 0 4pt 0; }}
+.tbl {{ break-inside: avoid; margin: 7pt 0 7pt 0; }}
 .tcap {{ text-align: center; font-size: 8pt; margin-bottom: 3pt; line-height: 1.25; }}
 .tcap .tn {{ display: block; }}
 .tcap .tt {{ font-variant: small-caps; font-size: 8.5pt; }}
@@ -493,7 +493,7 @@ tbody tr:last-child td {{ border-bottom: 1pt solid #000; }}
 tr.grp td {{ border-top: 0.4pt solid #bbb; }}
 tbody tr:first-child td {{ border-top: none; }}
 td.l, th.l {{ text-align: left; }}
-.fig {{ break-inside: avoid; margin: 4pt 0 4pt 0; text-align: center; }}
+.fig {{ break-inside: avoid; margin: 6pt 0 7pt 0; text-align: center; }}
 .fig svg {{ display: block; margin: 0 auto; }}
 .fcap {{ font-size: 8pt; text-align: justify; margin-top: 3pt; line-height: 1.22; }}
 .algo {{ break-inside: avoid; border-top: 1pt solid #000; border-bottom: 1pt solid #000; margin: 7pt 0; font-size: 9pt; }}
@@ -532,9 +532,43 @@ table.allruns th, table.allruns td {{ padding: 1.6pt 2.5pt; white-space: nowrap;
 <div class="abs"><i>Index Terms</i>&mdash;buffer pool, page replacement, LRU-K, ARC, extendible hashing, B+tree, trace-driven simulation</div>
 
 <h2>I. Introduction</h2>
-<p>Every index lookup creates a stream of page requests. A B+tree repeatedly visits its root, while a long scan may touch hundreds of pages just once. Which pages should a small buffer keep? We compare four policies and two indexes across 48 runs for an edge device, a point-lookup service and an analytics client.</p>
+<p class="ni drop">D<span class="sc">atabase</span> systems keep their data on disk but do their work in memory, and the buffer pool is
+the layer that hides the difference in speed. Two design choices decide how well it works: which page the pool evicts when it is
+full, and how the data is indexed, because the index decides which pages a query touches in the first place. The two choices
+interact. Every B+tree lookup passes through the root and the upper levels, so these few pages are hot whatever keys are asked for,
+while a scan or a stream of first-time accesses touches many pages exactly once and can push the hot pages out of a pool that only
+looks at recency.</p>
+<p><b>Problem.</b> We must choose a replacement policy and an index for three clients with conflicting needs: an edge device with very
+little memory, a fast-lookup application that wants the highest hit ratio on skewed point reads, and an analytics user whose scans must not flush the hot pages.</p>
+<p><b>Contributions.</b> Our contributions are:</p>
+<ul>
+<li>A simulator that runs LRU, Clock, LRU-2 and ARC behind one policy interface.</li>
+<li>An extendible hash and a B+tree whose buckets and nodes are pages, so every operation becomes page accesses on the pool.</li>
+<li>A study of 48 runs at 32 and 128 frames.</li>
+<li>A policy and index recommendation for each client, with its cost. A key finding is that a policy that excels on plain traces can perform poorly on index workloads: LRU-2 reaches {v['zipf_reads_128_lru2']} on Zipf reads but only {v['idx_point_btree_128_lru2']} on B+tree
+lookups at 128 frames, where ARC reaches {v['idx_point_btree_128_arc']}.</li>
+</ul>
+
 <h2>II. Background and Related Work</h2>
-<p>Buffer managers exploit repeated access [1]. LRU orders pages by recency, Clock approximates that order with reference bits [2], LRU-2 tracks two accesses [3], and ARC adapts to recency and frequency using ghost lists [5]. Extendible hashing directs point lookups to buckets [7]. B+trees preserve order for range scans [8, 9].</p>
+<h3>A. Buffer Management</h3>
+<p>A buffer pool holds a fixed number of page frames; a request for a page already in the pool is a hit, otherwise the page is loaded
+and, if the pool is full, a victim is evicted and written back if dirty {ref['effelsberg']}. Pinning, which stops a page in use from being
+evicted, is left out: the simulator handles one access at a time, so no page is in use between accesses.</p>
+<h3>B. Replacement Policies</h3>
+<p>LRU evicts the page unused for the longest time. Clock approximates LRU with one reference bit per frame and a rotating hand
+{ref['corbato']}. LRU-K ranks pages by the time of their <i>K</i>-th most recent access, which resists one-time accesses such as scans
+{ref['lruk']}. 2Q {ref['twoq']} and ARC {ref['arc']} keep separate lists for pages seen once and pages seen more than once; ARC adapts the
+size of the two lists with the help of ghost lists. On scan resistance, Chou and DeWitt {ref['choudewitt']} allocate frames by the
+access pattern of each query.</p>
+<h3>C. Indexing</h3>
+<p>Extendible hashing grows a directory of bucket pointers by doubling and splits only the bucket that overflows {ref['fagin']}. The
+B+tree keeps all keys in linked leaves and uses internal nodes only as a guide, which supports range queries {ref['bayer']}, {ref['comer']}.
+A hash lookup reads a fixed number of pages however many keys are stored, while a B+tree lookup reads one page per level, logarithmic in the number of keys.</p>
+<h3>D. Trace-Driven Evaluation and Workloads</h3>
+<p>The working-set idea explains why a small hot set can dominate the hit ratio {ref['denning']}. Skewed access is commonly modelled with a Zipf distribution {ref['zipf']}. In our workloads
+<code>zipf_reads</code>, the read/write part of <code>mixed</code> and the lookups of <code>idx_point</code> and <code>idx_range</code> follow
+a Zipf distribution, while <code>scan_pollution</code> combines a 30-page working set with sequential scans. Other scan-resistant policies include LIRS, which ranks pages by inter-reference recency {ref['lirs']}, and CAR, which combines adaptive replacement with a Clock-style implementation {ref['car']}.</p>
+
 <h2>III. Design of the Simulator</h2>
 <p class="ni">Fig. 1 shows the structure of the simulator; the rest of this section states every rule that affects a number.</p>
 <div class="fig">{FIG1}
@@ -546,7 +580,24 @@ A <code>W</code> access marks the page dirty, on a hit or on the load after a mi
 clears the flag. Pages left in the pool at the end are not flushed. Time, disk latency and concurrency are not modelled. We also assume an empty pool at the start, a hit ratio of 0 for a run without
 accesses, and that inserting an existing key still writes its bucket or leaf.</p>
 <h3>B. Buffer Pool Manager</h3>
-<p>All policies share one access loop. On a hit, the pool records the access. On a miss, it calls <i>BeforeLoad</i> so ARC can check its ghost lists. If the pool is full, the policy selects a victim, the pool counts any dirty write-back and removes the victim. It then loads the requested page and records the access.</p>
+<p>Algorithm 1 shows the access procedure that every policy shares; a policy only decides
+the victim. The common interface in <code>replacement_policy.h</code> provides access recording, eviction, removal and size. Its <i>BeforeLoad</i> hook is called
+on every miss before any eviction, because ARC must know whether the incoming page is a ghost before it chooses a victim; the other policies ignore it.</p>
+<div class="algo"><div class="ah"><b>Algorithm 1</b> Buffer pool access of page <i>p</i> with operation <i>o</i></div>
+<ol>
+<li><b>if</b> <i>p</i> is resident <b>then</b></li>
+<li class="i1"><i>H</i> &larr; <i>H</i>+1; <span class="sc">RecordAccess</span>(<i>p</i>)</li>
+<li><b>else</b></li>
+<li class="i1"><i>M</i> &larr; <i>M</i>+1; <span class="sc">BeforeLoad</span>(<i>p</i>)</li>
+<li class="i1"><b>if</b> pool is full <b>then</b></li>
+<li class="i2"><i>v</i> &larr; <span class="sc">Evict</span>(); <i>E</i> &larr; <i>E</i>+1</li>
+<li class="i2"><b>if</b> <i>v</i> is dirty <b>then</b> <i>W</i> &larr; <i>W</i>+1; clear dirty flag of <i>v</i></li>
+<li class="i2"><span class="sc">Remove</span>(<i>v</i>)</li>
+<li class="i1"><b>end if</b></li>
+<li class="i1">load <i>p</i>; <span class="sc">RecordAccess</span>(<i>p</i>)</li>
+<li><b>end if</b></li>
+<li><b>if</b> <i>o</i> = <code>W</code> <b>then</b> mark <i>p</i> dirty <b>end if</b></li>
+</ol></div>
 <h3>C. Replacement Policies</h3>
 <p>Table I summarises the four policies. <b>LRU</b> evicts the least recently used page. <b>Clock</b> keeps a reference bit per frame;
 a hit sets it, and the hand clears bits until it finds a frame with bit 0. <b>LRU-2</b> stores the last two access times of each
@@ -619,7 +670,7 @@ We used GCC {GCC} on Ubuntu
 under WSL2 (Linux {KERNEL}, x86-64, {CPU}), CMake {CMAKE}, and a warning-free Release build (<code class="nw">-O3</code>, <code class="nw">-Wall</code> <code class="nw">-Wextra</code> <code class="nw">-Wpedantic</code>). CTest runs 107 tests (59 GoogleTest cases, 48 command-line checks), which
 also pass under AddressSanitizer and UndefinedBehaviorSanitizer, with identical results for all 48 experiments. An independent Python model of the four policies agrees with <code>sim</code> on every trace. All runs are scripted and checked
 (hits + misses = accesses, evictions = misses &minus; frames, one index shape for every policy, a byte-identical rerun); Appendix B
-lists the repository and commands.</p>
+gives the commit, repository and commands.</p>
 
 <h2>V. Results</h2>
 <h3>A. Validation on the Tiny Traces</h3>
@@ -774,8 +825,8 @@ per-lookup counts. Evictions always equal misses minus frames, because the pool 
 <table class="allruns full"><thead><tr><th class="l">Workload / index</th><th>Frames</th><th>LRU</th><th>Clock</th><th>LRU-2</th><th>ARC</th></tr></thead>
 <tbody>{all_runs_table()}</tbody></table></div>
 <h2>Appendix B. Reproducing the Results</h2>
-<p class="ni">Repository: <code>{REPO_URL}</code>, code at commit <code>{CODE_COMMIT}</code>, results committed in <code>{RESULTS_COMMIT}</code>.
-On Linux or WSL with GCC or Clang, CMake &ge; 3.16 and Python 3 (GoogleTest is downloaded by CMake if it is not installed):</p>
+<p class="ni">Repository: <a href="{REPO_URL}"><code>{REPO_URL}</code></a>, code at commit <code>{CODE_COMMIT}</code>, results committed in <code>{RESULTS_COMMIT}</code>.
+On Linux or WSL with GCC or Clang, CMake 3.24 or newer and Python 3 (GoogleTest is downloaded by CMake if it is not installed):</p>
 <pre style="margin-top:4pt">bash scripts/build_and_test.sh build   # fresh configure + build, 107 tests, tiny rows
 ./build/sim traces/tiny.trace 3 lru
 ./build/index_sim traces/idx_tiny_btree.ops btree 3 lru --dump
